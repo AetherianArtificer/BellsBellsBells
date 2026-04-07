@@ -2,15 +2,15 @@
   "type": "minecraft:crafting_shaped",
   "pattern": [
     "SSS",
-    "P P",
-    " P "
+    "M M",
+    " M "
   ],
   "key": {
     "S": {"item": "minecraft:stick"},
-    "P": {"item": "minecraft:oak_planks"}
+    "M": {"item": "minecraft:acacia_planks"}
   },
   "result": {
-    "id": "bellsbellsbells:wood_bell",
+    "id": "bellsbellsbells:acacia_bell",
     "count": 1
   }
 }

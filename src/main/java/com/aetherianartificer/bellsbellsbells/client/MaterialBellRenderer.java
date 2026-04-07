@@ -1,6 +1,7 @@
 package com.aetherianartificer.bellsbellsbells.client;
 
 import com.aetherianartificer.bellsbellsbells.BellMaterial;
+import com.aetherianartificer.bellsbellsbells.BellsBellsBells;
 import com.aetherianartificer.bellsbellsbells.ModRL;
 import com.aetherianartificer.bellsbellsbells.block.MaterialBellBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -20,8 +21,6 @@ import java.util.Map;
 
 public class MaterialBellRenderer implements BlockEntityRenderer<MaterialBellBlockEntity> {
     private static final Map<BellMaterial, ResourceLocation> TEXTURES = new EnumMap<>(BellMaterial.class);
-    private static final ResourceLocation FALLBACK_TEXTURE =
-            ModRL.mc("textures/entity/bell/bell_body.png");
 
     static {
         for (BellMaterial material : BellMaterial.values()) {
@@ -61,8 +60,7 @@ public class MaterialBellRenderer implements BlockEntityRenderer<MaterialBellBlo
         this.bellBody.xRot = xRot;
         this.bellBody.zRot = zRot;
 
-        // Select texture based on material — fall back to vanilla if per-material texture doesn't exist yet
-        ResourceLocation texture = TEXTURES.getOrDefault(bellEntity.getMaterial(), FALLBACK_TEXTURE);
+        ResourceLocation texture = TEXTURES.get(bellEntity.getMaterial());
         VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.entitySolid(texture));
         this.bellBody.render(poseStack, vertexConsumer, packedLight, packedOverlay);
     }

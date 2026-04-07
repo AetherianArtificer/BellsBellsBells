@@ -42,8 +42,8 @@ public class BellRingEventHandler {
         // Execute general bell ring function tag
         runFunctionTag(server, serverLevel, pos, "on_bell_ring");
 
-        // Execute material-specific function tag
-        runFunctionTag(server, serverLevel, pos, "on_" + material.getName() + "_bell_ring");
+        // Execute category-specific function tag (wood, stone, metal, gem)
+        runFunctionTag(server, serverLevel, pos, "on_" + material.getCategory() + "_bell_ring");
 
         // Execute first-ring-only function tag
         if (bellEntity.isFirstRing()) {
