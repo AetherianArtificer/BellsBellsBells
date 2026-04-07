@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "com.aetherianartificer.bellsbellsbells.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "minVersion": "0.8",
+  "mixins": [
+    "BellBlockMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

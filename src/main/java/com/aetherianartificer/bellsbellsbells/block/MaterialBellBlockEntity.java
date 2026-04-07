@@ -20,7 +20,7 @@ public class MaterialBellBlockEntity extends BellBlockEntity {
 
     public MaterialBellBlockEntity(BlockPos pos, BlockState state) {
         super(pos, state);
-        this.material = BellMaterial.GOLD;
+        this.material = BellMaterial.IRON;
     }
 
     public MaterialBellBlockEntity(BlockPos pos, BlockState state, BellMaterial material) {
