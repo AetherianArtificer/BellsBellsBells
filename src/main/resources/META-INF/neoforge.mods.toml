@@ -10,7 +10,7 @@ modId = "bellsbellsbells"
 version = "${version}"
 displayName = "Bells Bells Bells"
 authors = "AetherianArtificer"
-description = '''Craftable bells from various materials with unique tones and textures.'''
+description = '''A lot of craftable bells.'''
 logoFile = "bellsbellsbells_mod_title.png"
 
 [modproperties.bellsbellsbells]
