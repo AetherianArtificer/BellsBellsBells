@@ -14,18 +14,45 @@ import java.util.Map;
  *
  * For each material, the base texture is converted to grayscale (luminance),
  * then multiplied by the material's color to produce a tinted variant.
+ * Item textures use bell_mask.png to only tint the bell body, leaving the frame untouched.
  */
 public class BellTextureGenerator {
 
-    record MaterialTint(String name, int r, int g, int b, boolean useBase) {}
+    record MaterialTint(String name, int r, int g, int b) {}
 
     private static final MaterialTint[] MATERIALS = {
-        new MaterialTint("wood",      139,  90,  43, false),
-        new MaterialTint("stone",     136, 136, 136, false),
-        new MaterialTint("copper",    184, 115,  81, false),
-        new MaterialTint("iron",      200, 200, 200, false),
-        new MaterialTint("diamond",    99, 224, 220, false),
-        new MaterialTint("netherite",  68,  58,  59, false),
+        // Wood variants
+        new MaterialTint("oak",           180, 144,  90),
+        new MaterialTint("spruce",        114,  84,  48),
+        new MaterialTint("birch",         216, 199, 145),
+        new MaterialTint("jungle",        170, 122,  78),
+        new MaterialTint("acacia",        168,  90,  50),
+        new MaterialTint("dark_oak",       66,  43,  20),
+        new MaterialTint("mangrove",      117,  54,  48),
+        new MaterialTint("cherry",        227, 178, 163),
+        new MaterialTint("bamboo",        194, 175,  78),
+        new MaterialTint("crimson",       101,  48,  70),
+        new MaterialTint("warped",         22, 119, 121),
+
+        // Stone variants
+        new MaterialTint("stone",         136, 136, 136),
+        new MaterialTint("deepslate",      80,  80,  84),
+        new MaterialTint("granite",       154, 106,  89),
+        new MaterialTint("diorite",       188, 188, 188),
+        new MaterialTint("andesite",      136, 136, 130),
+        new MaterialTint("sandstone",     216, 203, 155),
+        new MaterialTint("red_sandstone", 186, 100,  35),
+        new MaterialTint("blackstone",     42,  35,  40),
+        new MaterialTint("end_stone",     219, 222, 158),
+        new MaterialTint("prismarine",     99, 171, 158),
+
+        // Metals
+        new MaterialTint("copper",        184, 115,  81),
+        new MaterialTint("iron",          200, 200, 200),
+
+        // Gems/Rare
+        new MaterialTint("diamond",        99, 224, 220),
+        new MaterialTint("netherite",      68,  58,  59),
     };
 
     public static void main(String[] args) throws IOException {
@@ -42,10 +69,10 @@ public class BellTextureGenerator {
             BufferedImage grayscale = toGrayscale(base);
 
             for (MaterialTint mat : MATERIALS) {
-                BufferedImage result = mat.useBase ? base : tint(grayscale, mat.r, mat.g, mat.b);
+                BufferedImage result = tint(grayscale, mat.r, mat.g, mat.b);
                 File out = new File(entityDir, mat.name + "_bell_body.png");
                 ImageIO.write(result, "PNG", out);
-                System.out.println("Generated entity: " + out.getName() + (mat.useBase ? " (base copy)" : ""));
+                System.out.println("Generated entity: " + out.getName());
             }
         } else {
             System.err.println("Base texture not found: " + baseBellBody.getAbsolutePath());
@@ -65,22 +92,20 @@ public class BellTextureGenerator {
 
             for (MaterialTint mat : MATERIALS) {
                 BufferedImage result;
-                if (mat.useBase) {
-                    result = base;
-                } else if (mask != null) {
+                if (mask != null) {
                     result = tintMasked(base, grayscale, mask, mat.r, mat.g, mat.b);
                 } else {
                     result = tint(grayscale, mat.r, mat.g, mat.b);
                 }
                 File out = new File(itemDir, mat.name + "_bell.png");
                 ImageIO.write(result, "PNG", out);
-                System.out.println("Generated item:   " + out.getName() + (mat.useBase ? " (base copy)" : ""));
+                System.out.println("Generated item:   " + out.getName());
             }
         } else {
             System.err.println("Base item texture not found: " + baseItem.getAbsolutePath());
         }
 
-        System.out.println("Done.");
+        System.out.println("Done. Generated " + MATERIALS.length + " material variants.");
     }
 
     /** Convert an image to grayscale, preserving alpha. */
@@ -93,7 +118,6 @@ public class BellTextureGenerator {
                 int r = (argb >> 16) & 0xFF;
                 int g = (argb >>  8) & 0xFF;
                 int b =  argb        & 0xFF;
-                // Luminance formula
                 int lum = (int)(0.299 * r + 0.587 * g + 0.114 * b);
                 out.setRGB(x, y, (a << 24) | (lum << 16) | (lum << 8) | lum);
             }
@@ -109,10 +133,9 @@ public class BellTextureGenerator {
             for (int x = 0; x < original.getWidth(); x++) {
                 int maskPixel = (x < mask.getWidth() && y < mask.getHeight())
                         ? mask.getRGB(x, y) : 0;
-                int maskLum = (maskPixel >> 16) & 0xFF; // red channel as mask strength
+                int maskLum = (maskPixel >> 16) & 0xFF;
 
                 if (maskLum > 128) {
-                    // White in mask: tint this pixel
                     int argb = grayscale.getRGB(x, y);
                     int a = (argb >> 24) & 0xFF;
                     int lum = (argb >> 16) & 0xFF;
@@ -121,7 +144,6 @@ public class BellTextureGenerator {
                     int b = clamp((lum * tb) / 255);
                     out.setRGB(x, y, (a << 24) | (r << 16) | (g << 8) | b);
                 } else {
-                    // Black in mask: keep original pixel
                     out.setRGB(x, y, original.getRGB(x, y));
                 }
             }
@@ -136,8 +158,7 @@ public class BellTextureGenerator {
             for (int x = 0; x < grayscale.getWidth(); x++) {
                 int argb = grayscale.getRGB(x, y);
                 int a = (argb >> 24) & 0xFF;
-                int lum = (argb >> 16) & 0xFF; // R=G=B in grayscale
-                // Multiply: scale the tint color by the luminance (0-255 → 0.0-1.0)
+                int lum = (argb >> 16) & 0xFF;
                 int r = clamp((lum * tr) / 255);
                 int g = clamp((lum * tg) / 255);
                 int b = clamp((lum * tb) / 255);

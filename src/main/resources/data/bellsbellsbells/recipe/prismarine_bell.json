@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SSS",
+    "M M",
+    " M "
+  ],
+  "key": {
+    "S": {"item": "minecraft:stick"},
+    "M": {"item": "minecraft:prismarine"}
+  },
+  "result": {
+    "id": "bellsbellsbells:prismarine_bell",
+    "count": 1
+  }
+}

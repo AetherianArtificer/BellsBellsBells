@@ -2,12 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "pattern": [
     "SSS",
-    "D D",
-    " D "
+    "M M",
+    " M "
   ],
   "key": {
     "S": {"item": "minecraft:stick"},
-    "D": {"item": "minecraft:diamond"}
+    "M": {"item": "minecraft:diamond"}
   },
   "result": {
     "id": "bellsbellsbells:diamond_bell",

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SSS",
+    "M M",
+    " M "
+  ],
+  "key": {
+    "S": {"item": "minecraft:stick"},
+    "M": {"item": "minecraft:andesite"}
+  },
+  "result": {
+    "id": "bellsbellsbells:andesite_bell",
+    "count": 1
+  }
+}

@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "bellsbellsbells:item/wood_bell"
+    "layer0": "bellsbellsbells:item/cherry_bell"
   }
 }
