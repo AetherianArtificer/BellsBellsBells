@@ -8,52 +8,69 @@ import java.util.Map;
 
 /**
  * Generates per-material bell textures by tinting the base gold bell_body.png.
+ * Also generates LabPBR specular (_s) and normal (_n) maps for shader support.
  *
  * Usage: java BellTextureGenerator [baseDir]
  *   baseDir defaults to ../src/main/resources/assets/bellsbellsbells/textures
  *
- * For each material, the base texture is converted to grayscale (luminance),
- * then multiplied by the material's color to produce a tinted variant.
- * Item textures use bell_mask.png to only tint the bell body, leaving the frame untouched.
+ * LabPBR specular map (_s.png):
+ *   R = smoothness (0=rough, 255=mirror)
+ *   G = metalness / f0 (230+ = metal, <230 = dielectric)
+ *   B = emission (0=none, 255=full glow)
+ *   A = porosity (255=default)
+ *
+ * LabPBR normal map (_n.png):
+ *   RGB = normal direction (128,128,255 = flat surface facing up)
+ *   A = height (for parallax, 0=low, 255=high)
  */
 public class BellTextureGenerator {
 
-    record MaterialTint(String name, int r, int g, int b) {}
+    // category is used for PBR properties
+    record MaterialTint(String name, String category, int r, int g, int b) {}
 
     private static final MaterialTint[] MATERIALS = {
         // Wood variants
-        new MaterialTint("oak",           180, 144,  90),
-        new MaterialTint("spruce",        114,  84,  48),
-        new MaterialTint("birch",         216, 199, 145),
-        new MaterialTint("jungle",        170, 122,  78),
-        new MaterialTint("acacia",        168,  90,  50),
-        new MaterialTint("dark_oak",       66,  43,  20),
-        new MaterialTint("mangrove",      117,  54,  48),
-        new MaterialTint("cherry",        227, 178, 163),
-        new MaterialTint("bamboo",        194, 175,  78),
-        new MaterialTint("crimson",       101,  48,  70),
-        new MaterialTint("warped",         22, 119, 121),
+        new MaterialTint("oak",           "wood", 180, 144,  90),
+        new MaterialTint("spruce",        "wood", 114,  84,  48),
+        new MaterialTint("birch",         "wood", 216, 199, 145),
+        new MaterialTint("jungle",        "wood", 170, 122,  78),
+        new MaterialTint("acacia",        "wood", 168,  90,  50),
+        new MaterialTint("dark_oak",      "wood",  66,  43,  20),
+        new MaterialTint("mangrove",      "wood", 117,  54,  48),
+        new MaterialTint("cherry",        "wood", 227, 178, 163),
+        new MaterialTint("bamboo",        "wood", 194, 175,  78),
+        new MaterialTint("crimson",       "wood", 101,  48,  70),
+        new MaterialTint("warped",        "wood",  22, 119, 121),
 
         // Stone variants
-        new MaterialTint("stone",         136, 136, 136),
-        new MaterialTint("deepslate",      80,  80,  84),
-        new MaterialTint("granite",       154, 106,  89),
-        new MaterialTint("diorite",       188, 188, 188),
-        new MaterialTint("andesite",      136, 136, 130),
-        new MaterialTint("sandstone",     216, 203, 155),
-        new MaterialTint("red_sandstone", 186, 100,  35),
-        new MaterialTint("blackstone",     42,  35,  40),
-        new MaterialTint("end_stone",     219, 222, 158),
-        new MaterialTint("prismarine",     99, 171, 158),
+        new MaterialTint("stone",         "stone", 136, 136, 136),
+        new MaterialTint("deepslate",     "stone",  80,  80,  84),
+        new MaterialTint("granite",       "stone", 154, 106,  89),
+        new MaterialTint("diorite",       "stone", 188, 188, 188),
+        new MaterialTint("andesite",      "stone", 136, 136, 130),
+        new MaterialTint("sandstone",     "stone", 216, 203, 155),
+        new MaterialTint("red_sandstone", "stone", 186, 100,  35),
+        new MaterialTint("blackstone",    "stone",  42,  35,  40),
+        new MaterialTint("end_stone",     "stone", 219, 222, 158),
+        new MaterialTint("prismarine",    "stone",  99, 171, 158),
 
         // Metals
-        new MaterialTint("copper",        184, 115,  81),
-        new MaterialTint("iron",          200, 200, 200),
+        new MaterialTint("copper",        "metal", 184, 115,  81),
+        new MaterialTint("iron",          "metal", 200, 200, 200),
 
         // Gems/Rare
-        new MaterialTint("diamond",        99, 224, 220),
-        new MaterialTint("netherite",      68,  58,  59),
+        new MaterialTint("diamond",       "gem",    99, 224, 220),
+        new MaterialTint("netherite",     "metal",  68,  58,  59),
     };
+
+    // LabPBR properties per category: smoothness, metalness, emission
+    record PbrProperties(int smoothness, int metalness, int emission) {}
+    private static final Map<String, PbrProperties> PBR = Map.of(
+        "wood",  new PbrProperties( 30,   0, 0),
+        "stone", new PbrProperties( 50,   0, 0),
+        "metal", new PbrProperties(200, 230, 0),
+        "gem",   new PbrProperties(240, 200, 10)  // slight emission for diamond sparkle
+    );
 
     public static void main(String[] args) throws IOException {
         String baseDir = args.length > 0 ? args[0]
@@ -69,10 +86,24 @@ public class BellTextureGenerator {
             BufferedImage grayscale = toGrayscale(base);
 
             for (MaterialTint mat : MATERIALS) {
+                // Base color texture
                 BufferedImage result = tint(grayscale, mat.r, mat.g, mat.b);
                 File out = new File(entityDir, mat.name + "_bell_body.png");
                 ImageIO.write(result, "PNG", out);
                 System.out.println("Generated entity: " + out.getName());
+
+                // PBR specular map
+                PbrProperties pbr = PBR.get(mat.category);
+                BufferedImage specular = generateSpecular(base, pbr);
+                File specOut = new File(entityDir, mat.name + "_bell_body_s.png");
+                ImageIO.write(specular, "PNG", specOut);
+                System.out.println("Generated PBR _s: " + specOut.getName());
+
+                // PBR normal map (derived from base texture luminance for subtle detail)
+                BufferedImage normal = generateNormal(grayscale);
+                File normOut = new File(entityDir, mat.name + "_bell_body_n.png");
+                ImageIO.write(normal, "PNG", normOut);
+                System.out.println("Generated PBR _n: " + normOut.getName());
             }
         } else {
             System.err.println("Base texture not found: " + baseBellBody.getAbsolutePath());
@@ -105,7 +136,85 @@ public class BellTextureGenerator {
             System.err.println("Base item texture not found: " + baseItem.getAbsolutePath());
         }
 
-        System.out.println("Done. Generated " + MATERIALS.length + " material variants.");
+        System.out.println("Done. Generated " + MATERIALS.length + " material variants (with PBR maps).");
+    }
+
+    /**
+     * Generate a LabPBR specular map.
+     * Uses the base texture's alpha to only apply PBR to non-transparent pixels.
+     */
+    private static BufferedImage generateSpecular(BufferedImage base, PbrProperties pbr) {
+        int w = base.getWidth(), h = base.getHeight();
+        BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < h; y++) {
+            for (int x = 0; x < w; x++) {
+                int baseAlpha = (base.getRGB(x, y) >> 24) & 0xFF;
+                if (baseAlpha > 0) {
+                    // R=smoothness, G=metalness, B=emission, A=porosity (255=default)
+                    out.setRGB(x, y,
+                        (255 << 24) |
+                        (pbr.smoothness << 16) |
+                        (pbr.metalness << 8) |
+                        pbr.emission);
+                } else {
+                    out.setRGB(x, y, 0); // transparent
+                }
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Generate a LabPBR normal map from grayscale luminance.
+     * Creates subtle surface normals using a Sobel-like height-to-normal conversion.
+     * Flat areas get the default normal (128, 128, 255).
+     */
+    private static BufferedImage generateNormal(BufferedImage grayscale) {
+        int w = grayscale.getWidth(), h = grayscale.getHeight();
+        BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+        float strength = 2.0f; // how pronounced the normals are
+
+        for (int y = 0; y < h; y++) {
+            for (int x = 0; x < w; x++) {
+                int alpha = (grayscale.getRGB(x, y) >> 24) & 0xFF;
+                if (alpha == 0) {
+                    out.setRGB(x, y, 0);
+                    continue;
+                }
+
+                // Sample neighboring heights
+                float center = getLum(grayscale, x, y);
+                float left   = getLum(grayscale, x - 1, y);
+                float right  = getLum(grayscale, x + 1, y);
+                float up     = getLum(grayscale, x, y - 1);
+                float down   = getLum(grayscale, x, y + 1);
+
+                // Sobel-style gradient
+                float dx = (right - left) * strength;
+                float dy = (down - up) * strength;
+
+                // Normal vector (normalized)
+                float len = (float) Math.sqrt(dx * dx + dy * dy + 1.0f);
+                float nx = (-dx / len) * 0.5f + 0.5f;
+                float ny = (-dy / len) * 0.5f + 0.5f;
+                float nz = (1.0f / len) * 0.5f + 0.5f;
+
+                int r = clamp((int)(nx * 255));
+                int g = clamp((int)(ny * 255));
+                int b = clamp((int)(nz * 255));
+                int heightAlpha = clamp((int) center); // height for parallax
+
+                out.setRGB(x, y, (heightAlpha << 24) | (r << 16) | (g << 8) | b);
+            }
+        }
+        return out;
+    }
+
+    /** Get luminance of a pixel, clamping to edges. */
+    private static float getLum(BufferedImage img, int x, int y) {
+        x = Math.max(0, Math.min(img.getWidth() - 1, x));
+        y = Math.max(0, Math.min(img.getHeight() - 1, y));
+        return ((img.getRGB(x, y) >> 16) & 0xFF) / 255.0f;
     }
 
     /** Convert an image to grayscale, preserving alpha. */

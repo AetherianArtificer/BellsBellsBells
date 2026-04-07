@@ -43,6 +43,29 @@ public class BellResourceGenerator {
             }
             """;
 
+    private static final String LOOT_TABLE = """
+            {
+              "type": "minecraft:block",
+              "pools": [
+                {
+                  "bonus_rolls": 0.0,
+                  "conditions": [
+                    {
+                      "condition": "minecraft:survives_explosion"
+                    }
+                  ],
+                  "entries": [
+                    {
+                      "type": "minecraft:item",
+                      "name": "bellsbellsbells:%s_bell"
+                    }
+                  ],
+                  "rolls": 1.0
+                }
+              ]
+            }
+            """;
+
     private static final String ITEM_MODEL = """
             {
               "parent": "minecraft:item/generated",
@@ -54,26 +77,33 @@ public class BellResourceGenerator {
 
     public static void main(String[] args) throws IOException {
         String resourceDir = args.length > 0 ? args[0]
-            : "../src/main/resources/assets/bellsbellsbells";
+            : "../src/main/resources";
 
-        File blockstatesDir = new File(resourceDir, "blockstates");
-        File modelsDir = new File(resourceDir, "models/item");
+        File blockstatesDir = new File(resourceDir, "assets/bellsbellsbells/blockstates");
+        File modelsDir = new File(resourceDir, "assets/bellsbellsbells/models/item");
+        File lootDir = new File(resourceDir, "data/bellsbellsbells/loot_table/blocks");
         blockstatesDir.mkdirs();
         modelsDir.mkdirs();
+        lootDir.mkdirs();
 
         for (String mat : MATERIALS) {
             // Blockstate
             File bs = new File(blockstatesDir, mat + "_bell.json");
             writeFile(bs, BLOCKSTATE);
-            System.out.println("Generated blockstate: " + bs.getName());
+            System.out.println("Generated blockstate:  " + bs.getName());
 
             // Item model
             File im = new File(modelsDir, mat + "_bell.json");
             writeFile(im, String.format(ITEM_MODEL, mat));
-            System.out.println("Generated item model: " + im.getName());
+            System.out.println("Generated item model:  " + im.getName());
+
+            // Loot table
+            File lt = new File(lootDir, mat + "_bell.json");
+            writeFile(lt, String.format(LOOT_TABLE, mat));
+            System.out.println("Generated loot table:  " + lt.getName());
         }
 
-        System.out.println("Done. Generated " + MATERIALS.length + " blockstates + item models.");
+        System.out.println("Done. Generated " + MATERIALS.length + " blockstates + item models + loot tables.");
     }
 
     private static void writeFile(File file, String content) throws IOException {
