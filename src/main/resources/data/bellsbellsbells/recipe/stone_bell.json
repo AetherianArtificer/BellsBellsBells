@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SSS",
+    "C C",
+    " C "
+  ],
+  "key": {
+    "S": {"item": "minecraft:stick"},
+    "C": {"item": "minecraft:stone"}
+  },
+  "result": {
+    "id": "bellsbellsbells:stone_bell",
+    "count": 1
+  }
+}

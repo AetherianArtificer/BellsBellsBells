@@ -1,0 +1,24 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "GPL-3.0"
+
+[[mods]]
+modId = "bellsbellsbells"
+version = "${version}"
+displayName = "Bells Bells Bells"
+authors = "AetherianArtificer"
+description = '''Craftable bells from various materials with unique tones, textures, and datapack-hookable ring events.'''
+
+[[dependencies.bellsbellsbells]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.bellsbellsbells]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,)"
+ordering = "NONE"
+side = "BOTH"
