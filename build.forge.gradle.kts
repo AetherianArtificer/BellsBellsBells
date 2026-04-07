@@ -55,7 +55,7 @@ tasks.withType<ProcessResources> {
     inputs.properties(replaceProperties)
     filesMatching("META-INF/mods.toml") { expand(replaceProperties) }
     exclude("META-INF/neoforge.mods.toml")
-    // 1.20.1 uses plural tag directories
+    // 1.20.1 uses plural directory names (tags/blocks, recipes, loot_tables)
     eachFile {
         if (path.contains("/tags/block/")) {
             path = path.replace("/tags/block/", "/tags/blocks/")
@@ -63,12 +63,19 @@ tasks.withType<ProcessResources> {
         if (path.contains("/tags/item/")) {
             path = path.replace("/tags/item/", "/tags/items/")
         }
+        if (path.contains("/recipe/")) {
+            path = path.replace("/recipe/", "/recipes/")
+        }
+        if (path.contains("/loot_table/")) {
+            path = path.replace("/loot_table/", "/loot_tables/")
+        }
     }
     // Use correct pack format for 1.20.1
     filesMatching("pack.mcmeta") {
         filter { it.replace("\"pack_format\": 34", "\"pack_format\": 15") }
     }
     // 1.20.1 recipe format uses "item" instead of "id" in results
+    // Note: filesMatching runs BEFORE eachFile renames, so match the original path
     filesMatching("data/*/recipe/*.json") {
         filter { it.replace("\"id\":", "\"item\":") }
     }

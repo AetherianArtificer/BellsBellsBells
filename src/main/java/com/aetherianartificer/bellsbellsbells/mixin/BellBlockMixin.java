@@ -21,7 +21,8 @@ public class BellBlockMixin {
     @Inject(method = "attemptToRing(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;)Z",
             at = @At("RETURN"))
     //?} else if forge {
-    /*@Inject(method = "attemptToRing", at = @At("RETURN"), remap = false)
+    /*@Inject(method = "m_152188_(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;)Z",
+            at = @At("RETURN"), remap = false)
     *///?}
     private void bellsbellsbells$onBellRing(@Nullable Entity entity, Level level, BlockPos pos,
                                             @Nullable Direction direction, CallbackInfoReturnable<Boolean> cir) {
