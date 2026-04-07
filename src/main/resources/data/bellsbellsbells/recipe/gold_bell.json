@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SSS",
+    "G G",
+    " G "
+  ],
+  "key": {
+    "S": {"item": "minecraft:stick"},
+    "G": {"item": "minecraft:gold_ingot"}
+  },
+  "result": {
+    "id": "minecraft:bell",
+    "count": 1
+  }
+}

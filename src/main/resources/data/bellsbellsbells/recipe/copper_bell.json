@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SSS",
+    "C C",
+    " C "
+  ],
+  "key": {
+    "S": {"item": "minecraft:stick"},
+    "C": {"item": "minecraft:copper_ingot"}
+  },
+  "result": {
+    "id": "bellsbellsbells:copper_bell",
+    "count": 1
+  }
+}

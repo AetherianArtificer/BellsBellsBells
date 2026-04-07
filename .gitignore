@@ -1,0 +1,36 @@
+# Build outputs
+build/
+.cache/
+out/
+
+# Gradle
+.gradle/
+.gradle-user/
+gradle/wrapper/gradle-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+.factorypath
+bin/
+
+# Tooling
+.claude
+tools/deploy-*
+
+# Runtime
+run/
+logs/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Compiled tool classes
+tools/*.class
