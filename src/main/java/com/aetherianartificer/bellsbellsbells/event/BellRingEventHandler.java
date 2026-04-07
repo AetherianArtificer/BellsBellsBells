@@ -51,6 +51,28 @@ public class BellRingEventHandler {
         }
     }
 
+    public static void onVanillaBellRing(Level level, BlockPos pos, @Nullable Player player) {
+        if (level.isClientSide || !(level instanceof ServerLevel serverLevel)) return;
+
+        MinecraftServer server = serverLevel.getServer();
+        CommandStorage storage = server.getCommandStorage();
+
+        CompoundTag eventData = new CompoundTag();
+        eventData.put("pos", new IntArrayTag(new int[]{pos.getX(), pos.getY(), pos.getZ()}));
+        eventData.putString("material", "gold");
+        eventData.putInt("ring_count", -1); // vanilla bell has no ring tracking
+        eventData.putBoolean("first_ring", false);
+        eventData.putString("dimension", serverLevel.dimension().location().toString());
+        if (player != null) {
+            eventData.putUUID("player", player.getUUID());
+            eventData.putString("player_name", player.getGameProfile().getName());
+        }
+        storage.set(STORAGE_ID, eventData);
+
+        runFunctionTag(server, serverLevel, pos, "on_bell_ring");
+        runFunctionTag(server, serverLevel, pos, "on_gold_bell_ring");
+    }
+
     private static void runFunctionTag(MinecraftServer server, ServerLevel level, BlockPos pos, String tagName) {
         ResourceLocation tagId = ModRL.of(tagName);
         var functionTag = server.getFunctions().getTag(tagId);

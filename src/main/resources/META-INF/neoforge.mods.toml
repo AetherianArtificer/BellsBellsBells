@@ -2,12 +2,19 @@ modLoader = "javafml"
 loaderVersion = "[4,)"
 license = "GPL-3.0"
 
+[[mixins]]
+config = "bellsbellsbells.mixins.json"
+
 [[mods]]
 modId = "bellsbellsbells"
 version = "${version}"
 displayName = "Bells Bells Bells"
 authors = "AetherianArtificer"
-description = '''Craftable bells from various materials with unique tones, textures, and datapack-hookable ring events.'''
+description = '''Craftable bells from various materials with unique tones and textures.'''
+logoFile = "bellsbellsbells_mod_title.png"
+
+[modproperties.bellsbellsbells]
+catalogueImageIcon = "bell_icon.png"
 
 [[dependencies.bellsbellsbells]]
 modId = "neoforge"

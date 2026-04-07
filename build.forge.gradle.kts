@@ -43,6 +43,7 @@ minecraft {
 
 dependencies {
     "minecraft"("net.minecraftforge:forge:1.20.1-47.3.0")
+    annotationProcessor("org.spongepowered:mixin:0.8.5:processor")
     testImplementation(platform("org.junit:junit-bom:5.10.2"))
     testImplementation("org.junit.jupiter:junit-jupiter")
 }
@@ -71,11 +72,18 @@ tasks.withType<ProcessResources> {
     filesMatching("data/*/recipe/*.json") {
         filter { it.replace("\"id\":", "\"item\":") }
     }
+    // Downgrade mixin compatibility level for Forge
+    filesMatching("bellsbellsbells.mixins.json") {
+        filter { it.replace("JAVA_21", "JAVA_17") }
+    }
 }
 
 tasks.withType<JavaCompile> { options.encoding = "UTF-8" }
 tasks.withType<Test> { useJUnitPlatform() }
 
 tasks.named<Jar>("jar") {
+    manifest {
+        attributes("MixinConfigs" to "bellsbellsbells.mixins.json")
+    }
     finalizedBy("reobfJar")
 }
